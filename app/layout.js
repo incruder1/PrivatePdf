@@ -43,6 +43,9 @@ export const metadata = {
       "Merge, compress, split and convert PDFs entirely in your browser. Zero uploads. Zero servers.",
   },
   robots: { index: true, follow: true },
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+  },
 };
 
 export const viewport = {
