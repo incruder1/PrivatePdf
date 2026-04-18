@@ -22,9 +22,9 @@ export default function Footer() {
           <a href="#how" className="hover:text-[var(--foreground)]">
             How it works
           </a>
-          <a href="#privacy" className="hover:text-[var(--foreground)]">
+          {/* <a href="#privacy" className="hover:text-[var(--foreground)]">
             Privacy policy
-          </a>
+          </a> */}
           <a href="#waitlist" className="hover:text-[var(--foreground)]">
             Join waitlist
           </a>
