@@ -1,36 +1,113 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DocZip (doczip.in) — validation landing page
 
-## Getting Started
+> PDF tools that never see your files. **Your files stay yours.**
 
-First, run the development server:
+This repo is the **validation landing page** for **DocZip** at **doczip.in**. It's a single
+marketing page plus a minimal waitlist API — built to answer one question:
+
+> Do enough people want a 100% browser-only PDF tool to justify building it?
+
+**Target:** 200 email signups in 30 days → build the full app.
+
+## Stack
+
+- [Next.js 16](https://nextjs.org) (App Router, JavaScript — no TypeScript)
+- [Tailwind CSS v4](https://tailwindcss.com)
+- [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) + JetBrains Mono
+- Zero external analytics, zero trackers. Nothing is sent anywhere unless you
+  ship it yourself.
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # production build
+npm run start      # serve the build locally
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## The waitlist API
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`POST /api/waitlist` — `Content-Type: application/json`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```json
+{
+  "email": "person@example.com",
+  "useCase": "compress",          // optional: compress | merge | split | convert | sign | other
+  "source": "landing"             // optional: lets you A/B source pages later
+}
+```
 
-## Learn More
+Response:
 
-To learn more about Next.js, take a look at the following resources:
+```json
+{ "ok": true, "stored": true }
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Behaviour:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Validates the email with a conservative regex + the browser's own type=email.
+- Rate-limits by IP (in-memory, 5 requests/minute per IP). Fine for a
+  validation page; swap for Upstash / Vercel KV when you need durable limits.
+- Logs every successful signup to stdout as `[waitlist] signup {...}` —
+  visible in `vercel logs` / your hosting provider's runtime logs.
+- Appends to `./data/waitlist.json` locally (git-ignored) so you can grep the
+  list while prototyping. Serverless hosts with read-only filesystems skip
+  this silently.
+- If `WAITLIST_WEBHOOK_URL` is set, every signup is `POST`-forwarded there as
+  JSON. Use this to pipe into:
+  - Google Sheets (via [Apps Script web app](https://developers.google.com/apps-script/guides/web))
+  - [Zapier](https://zapier.com/) / [Make](https://www.make.com/) catch-hooks
+  - Airtable / Notion via their "create row" webhooks
+  - Your own `/webhook` endpoint when you have real infra
+- Includes a honeypot `company` field to drop basic bot spam.
 
-## Deploy on Vercel
+There is no database on purpose — at this stage you want zero infra overhead.
+When signups cross ~50, move storage to Vercel KV, Postgres, or Turso.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Environment variables
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+# Optional: forward every signup to an external endpoint (Zapier, GSheets, etc)
+WAITLIST_WEBHOOK_URL=https://hooks.example.com/waitlist
+
+# Optional: used for OG / canonical metadata
+NEXT_PUBLIC_SITE_URL=https://doczip.in
+```
+
+## Deploy
+
+### Vercel (recommended)
+
+```bash
+vercel
+```
+
+Or push to GitHub and import the repo at [vercel.com/new](https://vercel.com/new).
+The API route runs on Vercel's Node runtime automatically.
+
+### Any other Node host
+
+`npm run build && npm run start` — listens on `$PORT`.
+
+## Local signup list
+
+```bash
+cat data/waitlist.json | jq '.[].email'
+```
+
+The file is created on first signup. It's listed in `.gitignore`.
+
+## Editing content
+
+- Hero copy, tool list, comparison rows, use cases, footer links: all in
+  `app/page.jsx` — everything is plain JSX.
+- Theme (dark bg, teal accent, borders, fonts): `app/globals.css` — uses
+  Tailwind v4's `@theme inline` with CSS variables.
+- Waitlist form UX: `app/components/WaitlistForm.jsx`.
+- Backend validation / storage / webhook: `app/api/waitlist/route.js`.
+
+## When the validation passes
+
+Swap this page out for the actual app. Keep `app/api/waitlist/route.js` —
+it's already your launch-day announcement list.
