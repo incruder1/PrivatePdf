@@ -35,17 +35,23 @@ export const metadata = {
       "Merge, compress, split and convert PDFs entirely in your browser. Zero uploads. Zero servers. Zero risk.",
     url: "/",
     siteName: BRAND.name,
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: brandTitle("PDF tools that never see your files"),
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: brandTitle("PDF tools that never see your files"),
     description:
       "Merge, compress, split and convert PDFs entirely in your browser. Zero uploads. Zero servers.",
+    images: ["/twitter-image"],
   },
   robots: { index: true, follow: true },
-  icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
-  },
 };
 
 export const viewport = {
