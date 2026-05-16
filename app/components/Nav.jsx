@@ -20,16 +20,22 @@ export default function Nav() {
 
         <div className="flex items-center gap-2">
           <a
-            href="#how"
+            href="/pricing"
             className="hidden rounded-md px-3 py-1.5 text-sm text-[var(--muted)] hover:text-[var(--foreground)] sm:inline-block"
           >
-            How it works
+            Pricing
           </a>
           <a
-            href="#waitlist"
+            href="/signin"
+            className="hidden rounded-md px-3 py-1.5 text-sm text-[var(--muted)] hover:text-[var(--foreground)] sm:inline-block"
+          >
+            Sign in
+          </a>
+          <a
+            href="/app/dashboard"
             className="btn-brand inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-sm font-semibold"
           >
-            Join waitlist
+            Open app
             {Icon.arrow("h-3.5 w-3.5")}
           </a>
         </div>

@@ -19,14 +19,20 @@ export default function Footer() {
         </div>
 
         <div className="flex flex-col gap-2 text-sm text-[var(--muted)] sm:flex-row sm:items-center sm:gap-6">
-          <a href="#how" className="hover:text-[var(--foreground)]">
-            How it works
+          <a href="/pricing" className="hover:text-[var(--foreground)]">
+            Pricing
           </a>
-          {/* <a href="#privacy" className="hover:text-[var(--foreground)]">
-            Privacy policy
-          </a> */}
-          <a href="#waitlist" className="hover:text-[var(--foreground)]">
-            Join waitlist
+          <a href="/privacy" className="hover:text-[var(--foreground)]">
+            Privacy
+          </a>
+          <a href="/terms" className="hover:text-[var(--foreground)]">
+            Terms
+          </a>
+          <a href="/security" className="hover:text-[var(--foreground)]">
+            Security
+          </a>
+          <a href="/signin" className="hover:text-[var(--foreground)]">
+            Sign in
           </a>
         </div>
       </div>

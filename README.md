@@ -1,13 +1,20 @@
-# DocZip (doczip.in) — validation landing page
+# DocZip (doczip.in)
 
 > PDF tools that never see your files. **Your files stay yours.**
 
-This repo is the **validation landing page** for **DocZip** at **doczip.in**. It's a single
-marketing page plus a minimal waitlist API — built to answer one question:
+This repo is now both:
 
-> Do enough people want a 100% browser-only PDF tool to justify building it?
+1. **The validation landing page** at `/` — single marketing page + waitlist API.
+2. **The SaaS app** at `/app/*` — auth, plans, billing, and a growing set of
+   privacy-first PDF tools (compress, merge, split, rotate, watermark,
+   images→PDF; protect/unlock/PDF→images coming next).
 
-**Target:** 200 email signups in 30 days → build the full app.
+The original validation flow is unchanged: visitors who hit `/` see the same
+landing page and `POST /api/waitlist` works exactly as before. The new
+product surfaces are additive.
+
+See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) for the full env var, database,
+and Stripe wire-up guide.
 
 ## Stack
 
@@ -107,7 +114,43 @@ The file is created on first signup. It's listed in `.gitignore`.
 - Waitlist form UX: `app/components/WaitlistForm.jsx`.
 - Backend validation / storage / webhook: `app/api/waitlist/route.js`.
 
+## SaaS product (post-validation)
+
+| Surface         | Path             | Notes                                     |
+| --------------- | ---------------- | ----------------------------------------- |
+| Sign in         | `/signin`        | Magic-link, no password.                  |
+| Workspace       | `/app/dashboard` | Plan stats, billing, recent jobs.         |
+| Compress        | `/app/compress`  | Worker-based, lossless.                   |
+| Merge / Split   | `/app/merge`, `/app/split` | Reorder + page-range tools.    |
+| Rotate          | `/app/rotate`    | Per-range rotation.                        |
+| Watermark       | `/app/watermark` | Text overlay with opacity controls.        |
+| Images → PDF    | `/app/images-to-pdf` | JPG/PNG → multi-page PDF.              |
+| Pricing         | `/pricing`       | Free / Pro / Team, Stripe-backed.          |
+| Privacy / Terms / Security | `/privacy`, `/terms`, `/security` | Compliance pages. |
+
+### Tests
+
+```bash
+npm test
+```
+
+Runs the Node built-in test runner over `tests/*.test.mjs`. Covers session
+HMAC, magic-token hashing, plan catalogue invariants, range parsing, the
+compress pipeline, and rate limiting.
+
+### Architecture pointers
+
+- `lib/auth/*` — magic-link issuance + signed session cookies.
+- `lib/db/*` — JSON-file dev store + Postgres schema; swap drivers in
+  `lib/db/index.js`.
+- `lib/billing/*` — plan catalogue, Stripe lazy client, plan-gate logic.
+- `lib/pdf/*` — pure operations (compress, merge, split, rotate, watermark,
+  images→PDF) shared between client workers and Node tests.
+- `lib/observability/*` — server + client error capture and analytics.
+- `app/workers/pdf-ops.worker.js` — single shared multi-tool worker.
+- `proxy.js` — protects `/app/*` (formerly `middleware.js` in older Next).
+
 ## When the validation passes
 
-Swap this page out for the actual app. Keep `app/api/waitlist/route.js` —
-it's already your launch-day announcement list.
+You're already here. Keep `app/api/waitlist/route.js` for the launch-day
+announcement list — the `/` landing page funnels into it as before.
